@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-5afcf188.js";
+            window.path_to_searchindex_js = "searchindex-945336c0.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-68de8a49.js"></script>
@@ -290,34 +290,26 @@ impl AppMode {
     let tracer_provider = otlp.create_provider().await?;
     let tracer = otlp.install(&amp;tracer_provider);
 
-    // `Option&lt;Layer&gt;` implements `Layer`, so every sink is built from one `match` and composed
-    // unconditionally below: an inactive sink is a `None` that costs nothing. Development mode
-    // writes every event twice, to the terminal and over OTLP, so that a run from a laptop
-    // shows the correlated entries in the console. A real service picks one sink: the JSON
-    // layer where an agent collects stdout, or the OTLP layer where none does, never both.
-    let (console_layer, otlp_layer, logger_provider, json_layer) = match mode {
-        AppMode::Development =&gt; {
-            let logger_provider = otlp.create_logger_provider().await?;
-            let otlp_layer = GcpCloudLoggingLayerBuilder::new(google_project_id.clone())
-                .with_otel_logger_provider(
-                    &amp;logger_provider,
-                    LogId::new("gcloud-observability-example")?,
-                )
-                .build()?;
-            (
-                Some(tracing_subscriber::fmt::layer()),
-                Some(otlp_layer),
-                Some(logger_provider),
-                None,
-            )
-        }
-        AppMode::Production =&gt; (
-            None,
-            None,
-            None,
-            Some(GcpCloudLoggingLayerBuilder::new(google_project_id).build()?),
-        ),
+    // The Cloud Logging layer has one sink per mode: OTLP in development, JSON lines on stdout in
+    // production. Development also prints every event to the terminal, so a run from a laptop
+    // shows the entries locally. A real service picks one sink: JSON where an agent collects
+    // stdout, OTLP where none does. `Option&lt;Layer&gt;` is itself a `Layer`, so the console layer
+    // needs no branch when it is composed below.
+    let logs = GcpCloudLoggingLayerBuilder::new(google_project_id);
+
+    let logger_provider = match mode {
+        AppMode::Development =&gt; Some(otlp.create_logger_provider().await?),
+        AppMode::Production =&gt; None,
     };
+
+    let cloud_logging_layer = match &amp;logger_provider {
+        Some(provider) =&gt; logs
+            .with_otel_logger_provider(provider, LogId::new("gcloud-observability-example")?)
+            .build()?,
+        None =&gt; logs.build()?,
+    };
+
+    let console_layer = (mode == AppMode::Development).then(tracing_subscriber::fmt::layer);
 
     // The OpenTelemetry layer goes before the logging layers: they read the span context it
     // attaches, and see only what is registered ahead of them.
@@ -325,8 +317,7 @@ impl AppMode {
         .with(EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")))
         .with(tracing_opentelemetry::layer().with_tracer(tracer))
         .with(console_layer)
-        .with(otlp_layer)
-        .with(json_layer);
+        .with(cloud_logging_layer);
     tracing::subscriber::set_global_default(subscriber)?;</code></pre>
 <p>The setup needs these imports:</p>
 <pre><code class="language-rust ignore">use gcloud_observability::ids::LogId;
@@ -1067,35 +1058,26 @@ In the Google Cloud console, open a trace in Trace Explorer and its “Logs” p
     let tracer_provider = otlp.create_provider().await?;
     let tracer = otlp.install(&amp;tracer_provider);
 
-    // `Option&lt;Layer&gt;` implements `Layer`, so every sink is built from one `match` and composed
-    // unconditionally below: an inactive sink is a `None` that costs nothing. Development mode
-    // writes every event twice, to the terminal and over OTLP, purely so that a run from a
-    // laptop shows the correlated entries in the console with nothing else to set up. A real
-    // service picks one sink: the JSON layer where an agent collects stdout, or the OTLP layer
-    // where none does, never both.
-    let (console_layer, otlp_layer, logger_provider, json_layer) = match mode {
-        AppMode::Development =&gt; {
-            let logger_provider = otlp.create_logger_provider().await?;
-            let otlp_layer = GcpCloudLoggingLayerBuilder::new(google_project_id.clone())
-                .with_otel_logger_provider(
-                    &amp;logger_provider,
-                    LogId::new("gcloud-observability-example")?,
-                )
-                .build()?;
-            (
-                Some(tracing_subscriber::fmt::layer()),
-                Some(otlp_layer),
-                Some(logger_provider),
-                None,
-            )
-        }
-        AppMode::Production =&gt; (
-            None,
-            None,
-            None,
-            Some(GcpCloudLoggingLayerBuilder::new(google_project_id.clone()).build()?),
-        ),
+    // The Cloud Logging layer has one sink per mode: OTLP in development, JSON lines on stdout in
+    // production. Development also prints every event to the terminal, so a run from a laptop
+    // shows the entries locally. A real service picks one sink: JSON where an agent collects
+    // stdout, OTLP where none does. `Option&lt;Layer&gt;` is itself a `Layer`, so the console layer
+    // needs no branch when it is composed below.
+    let logs = GcpCloudLoggingLayerBuilder::new(google_project_id.clone());
+
+    let logger_provider = match mode {
+        AppMode::Development =&gt; Some(otlp.create_logger_provider().await?),
+        AppMode::Production =&gt; None,
     };
+
+    let cloud_logging_layer = match &amp;logger_provider {
+        Some(provider) =&gt; logs
+            .with_otel_logger_provider(provider, LogId::new("gcloud-observability-example")?)
+            .build()?,
+        None =&gt; logs.build()?,
+    };
+
+    let console_layer = (mode == AppMode::Development).then(tracing_subscriber::fmt::layer);
 
     // The OpenTelemetry layer goes before the logging layers: they read the span context it
     // attaches, and see only what is registered ahead of them.
@@ -1103,8 +1085,7 @@ In the Google Cloud console, open a trace in Trace Explorer and its “Logs” p
         .with(EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")))
         .with(tracing_opentelemetry::layer().with_tracer(tracer))
         .with(console_layer)
-        .with(otlp_layer)
-        .with(json_layer);
+        .with(cloud_logging_layer);
 
     // A global subscriber, not a scoped `with_default`, because the workload below carries a
     // span across a `tokio::spawn` boundary onto a different thread.
@@ -1115,37 +1096,27 @@ PROJECT_ID=&lt;your-google-project-id&gt; APP_MODE=production cargo run --exampl
 <p>The development mode writes every event to the terminal and over OTLP. A service picks one sink.</p>
 <h2 id="with-the-cloud-trace-api"><a class="header" href="#with-the-cloud-trace-api">With the Cloud Trace API</a></h2>
 <p>Spans go to the Cloud Trace API and the entries to stdout, or to the Cloud Logging API:</p>
-<pre><code class="language-rust ignore">    // `Option&lt;Layer&gt;` implements `Layer`, so every sink can be built from one
-    // `match` and composed unconditionally below - an inactive sink is a
-    // `None` that costs nothing on the subscriber. Development mode writes
-    // every event twice, to the terminal and to the Cloud Logging API,
-    // purely so that a run from a laptop shows the correlated entries in the
-    // console with nothing else to set up. A real service picks one sink:
-    // the JSON layer where an agent collects stdout, or the API layer where
-    // none does - never both.
-    let (console_layer, api_layer, api_handle, json_layer) = match mode {
+<pre><code class="language-rust ignore">    // The Cloud Logging layer has one sink per mode: the Cloud Logging API in development, JSON
+    // lines on stdout in production. Development also prints every event to the terminal, so a
+    // run from a laptop shows the entries locally. A real service picks one sink: JSON where an
+    // agent collects stdout, the API where none does. `Option&lt;Layer&gt;` is itself a `Layer`, so
+    // the console layer needs no branch when it is composed below.
+    let logs = GcpCloudLoggingLayerBuilder::new(google_project_id.clone());
+
+    let (cloud_logging_layer, api_handle) = match mode {
         AppMode::Development =&gt; {
-            let (api_layer, api_handle) =
-                GcpCloudLoggingLayerBuilder::new(google_project_id.clone())
-                    .with_cloud_logging_api(GcpCloudLoggingApiConfig::new(LogId::new(
-                        "gcloud-observability-example",
-                    )?))
-                    .build_async()
-                    .await?;
-            (
-                Some(tracing_subscriber::fmt::layer()),
-                Some(api_layer),
-                Some(api_handle),
-                None,
-            )
+            let (layer, handle) = logs
+                .with_cloud_logging_api(GcpCloudLoggingApiConfig::new(LogId::new(
+                    "gcloud-observability-example",
+                )?))
+                .build_async()
+                .await?;
+            (layer, Some(handle))
         }
-        AppMode::Production =&gt; (
-            None,
-            None,
-            None,
-            Some(GcpCloudLoggingLayerBuilder::new(google_project_id.clone()).build()?),
-        ),
+        AppMode::Production =&gt; (logs.build()?, None),
     };
+
+    let console_layer = (mode == AppMode::Development).then(tracing_subscriber::fmt::layer);
 
     // The OpenTelemetry layer must come first: the log layers read the span
     // context that layer attaches, and only see what is registered ahead of
@@ -1154,8 +1125,7 @@ PROJECT_ID=&lt;your-google-project-id&gt; APP_MODE=production cargo run --exampl
         .with(EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")))
         .with(tracing_opentelemetry::layer().with_tracer(tracer))
         .with(console_layer)
-        .with(api_layer)
-        .with(json_layer);
+        .with(cloud_logging_layer);
 
     // A global subscriber, not a scoped `with_default`, because the workload
     // below carries a span across a `tokio::spawn` boundary onto a different
