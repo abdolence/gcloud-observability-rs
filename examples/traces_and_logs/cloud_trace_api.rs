@@ -134,37 +134,27 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let tracer = gcp_trace_exporter.install(&tracer_provider);
 
     // ANCHOR: layers
-    // `Option<Layer>` implements `Layer`, so every sink can be built from one
-    // `match` and composed unconditionally below - an inactive sink is a
-    // `None` that costs nothing on the subscriber. Development mode writes
-    // every event twice, to the terminal and to the Cloud Logging API,
-    // purely so that a run from a laptop shows the correlated entries in the
-    // console with nothing else to set up. A real service picks one sink:
-    // the JSON layer where an agent collects stdout, or the API layer where
-    // none does - never both.
-    let (console_layer, api_layer, api_handle, json_layer) = match mode {
+    // The Cloud Logging layer has one sink per mode: the Cloud Logging API in development, JSON
+    // lines on stdout in production. Development also prints every event to the terminal, so a
+    // run from a laptop shows the entries locally. A real service picks one sink: JSON where an
+    // agent collects stdout, the API where none does. `Option<Layer>` is itself a `Layer`, so
+    // the console layer needs no branch when it is composed below.
+    let logs = GcpCloudLoggingLayerBuilder::new(google_project_id.clone());
+
+    let (cloud_logging_layer, api_handle) = match mode {
         AppMode::Development => {
-            let (api_layer, api_handle) =
-                GcpCloudLoggingLayerBuilder::new(google_project_id.clone())
-                    .with_cloud_logging_api(GcpCloudLoggingApiConfig::new(LogId::new(
-                        "gcloud-observability-example",
-                    )?))
-                    .build_async()
-                    .await?;
-            (
-                Some(tracing_subscriber::fmt::layer()),
-                Some(api_layer),
-                Some(api_handle),
-                None,
-            )
+            let (layer, handle) = logs
+                .with_cloud_logging_api(GcpCloudLoggingApiConfig::new(LogId::new(
+                    "gcloud-observability-example",
+                )?))
+                .build_async()
+                .await?;
+            (layer, Some(handle))
         }
-        AppMode::Production => (
-            None,
-            None,
-            None,
-            Some(GcpCloudLoggingLayerBuilder::new(google_project_id.clone()).build()?),
-        ),
+        AppMode::Production => (logs.build()?, None),
     };
+
+    let console_layer = (mode == AppMode::Development).then(tracing_subscriber::fmt::layer);
 
     // The OpenTelemetry layer must come first: the log layers read the span
     // context that layer attaches, and only see what is registered ahead of
@@ -173,8 +163,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         .with(EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")))
         .with(tracing_opentelemetry::layer().with_tracer(tracer))
         .with(console_layer)
-        .with(api_layer)
-        .with(json_layer);
+        .with(cloud_logging_layer);
 
     // A global subscriber, not a scoped `with_default`, because the workload
     // below carries a span across a `tokio::spawn` boundary onto a different
