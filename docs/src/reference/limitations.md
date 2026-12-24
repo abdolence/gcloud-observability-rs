@@ -11,4 +11,4 @@
 - There is no metrics API: [metrics](../metrics.md) use `opentelemetry-otlp` with `GcpAuthInterceptor`.
 - A `&dyn Error` event field keeps its `source()` chain; `error = %err` and `error = ?err` keep only the text.
 - An error event has a backtrace only when `RUST_BACKTRACE` or `RUST_LIB_BACKTRACE` is set.
-- The logging layer wrapped in `Option`, `Box<dyn Layer>` or a per-layer filter, under a scoped subscriber, is correlated with the span entered on the thread, not with an event's explicit `parent:`.
+- The logging layer wrapped in `Option`, `Box<dyn Layer>` or a per-layer filter, under a scoped subscriber, correlates an entry with the span entered on the thread and ignores the event's explicit `parent:`.
