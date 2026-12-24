@@ -41,7 +41,7 @@ use tracing_subscriber::{EnvFilter, Registry};
 
 Call `tracer_provider.shutdown()` and, in development mode, `logger_provider.shutdown()` before the process ends. They export what is still queued, and block the calling thread, so they need the multi-threaded Tokio runtime that `#[tokio::main]` starts.
 
-The development mode writes every event to the terminal and over OTLP. A service picks one sink.
+The development mode writes every event to the terminal and over OTLP. In production, use one sink: JSON lines where an agent collects stdout, OTLP where none does.
 
 The credentials are found by ADC and need the role described in [Authentication](./authentication.md).
 

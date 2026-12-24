@@ -1,6 +1,6 @@
 # One application, two modes
 
-A service usually wants a console layer locally and the JSON layer once deployed, chosen by one `match` rather than duplicated `main` functions.
+A service usually needs a console layer locally and the JSON layer once deployed, chosen by one `match` rather than duplicated `main` functions.
 `APP_MODE` (default `development`) picks the log sink:
 
 - `development`: human-readable console lines;

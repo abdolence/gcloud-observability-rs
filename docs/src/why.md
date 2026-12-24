@@ -43,8 +43,8 @@ The [logging layer](./errors/error-reporting.md) does, for every sink:
 
 ## Other details
 
-- The layer skips events of the crates an export goes through (`h2`, `hyper`, `tonic`, `rustls`, `opentelemetry` and others) when its sink sends over the network, so that a log entry about an export is not itself exported, which at DEBUG or TRACE level would make one more export for each;
-- events inside a span are not attached to the span as span events by default, which Trace Explorer would show beside the log entry, see [Span events and annotations](./traces/span-events.md);
+- When its sink sends over the network, the layer skips events of the crates an export goes through (`h2`, `hyper`, `tonic`, `rustls`, `opentelemetry` and others). Otherwise, at DEBUG or TRACE level, every export would make events that are exported in turn, without end;
+- events inside a span are not attached to it as span events by default, because Trace Explorer would show each one a second time, beside its log entry, see [Span events and annotations](./traces/span-events.md);
 - entries sent over OTLP store the bare trace ID, so they are filtered with `trace:"TRACE_ID"`, see the [OTLP sink](./logging/otlp.md).
 
 ## When plain OpenTelemetry is enough

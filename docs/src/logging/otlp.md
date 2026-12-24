@@ -19,7 +19,7 @@ On a current-thread runtime they wait out their timeout and the queued records a
 Call them on a multi-threaded runtime, or from a thread outside the runtime.
 
 The processor reports a failed export as an `ERROR` `tracing` event with the `opentelemetry_sdk` target.
-That target is on the list of [transport crates](./sinks.md) the network sinks skip, so a failing export does not log itself into another export.
+That target is on the list of [transport crates](./sinks.md) the network sinks skip, so the error of a failed export is not exported in turn.
 
 `shutdown` waits 5 seconds at most, and log records not exported by then are lost.
 Call `shutdown_with_timeout` for a longer wait when many records may be queued.
@@ -43,7 +43,7 @@ The sink follows it:
 | `labels.*`                         | one attribute per label                                                          | `labels`                      |
 | `LogId`                            | `gcp.log.name`                                                                   | `logName`                     |
 
-The mapping page names the line attribute `code.function.number`, a typo: Google reads `code.line.number`, and that is what the sink sets.
+The sink sets the line as `code.line.number`, which Google reads. The mapping page names that attribute `code.function.number`, a typo.
 
 Attributes that map to no typed field become labels.
 The resource of the provider carries `gcp.project_id`, and `service.name` when set.

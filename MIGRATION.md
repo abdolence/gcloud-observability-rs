@@ -6,7 +6,7 @@ The crate is renamed from `opentelemetry-gcloud-trace` to `gcloud-observability`
 
 The crate is no longer trace-only.
 With Google's Telemetry API, which takes OTLP, a trace exporter alone adds little over `opentelemetry-otlp`.
-The value of the library is the Cloud Logging layer, Error Reporting and the authentication of OTLP exporters, so the name says what the crate is for.
+The value of the library is the Cloud Logging layer, Error Reporting and the authentication of OTLP exporters.
 
 - Version numbers continue from 0.30: the first release under the new name is 0.31.0.
 - `opentelemetry-gcloud-trace` 0.31.0 is a forwarding crate. It re-exports `gcloud-observability`, with the same feature names, so a dependency on the old name keeps building. The breaking changes below apply to it as well.
@@ -21,7 +21,7 @@ Changes to make:
 - the example names changed;
 - the instrumentation scope name changed.
 
-The project ID is checked, and errors report their source differently, without a build failing.
+The project ID is checked, and errors report their source differently. Neither change fails the build.
 
 ### Dependency and features
 

@@ -20,4 +20,4 @@ Choose `trace-api` when the project is in an Assured Workloads environment with 
 - Google notes that the Cloud Trace format can have lower limits for certain fields than OTLP, so some OTLP data may be lost or not map to Cloud Trace fields. See [Migrate from the Cloud Trace API to OTLP endpoints](https://docs.cloud.google.com/trace/docs/migrate-to-otlp-endpoints).
 - A regional endpoint, `telemetry.REGION.rep.googleapis.com`, is chosen with the exporter's `endpoint`, see [OTLP exporter](./otlp.md#regional-endpoints).
 
-Logging does not depend on the choice: the [logging layer](../logging/layer.md) reads the span context from the `tracing-opentelemetry` layer, whichever exporter sits behind it.
+Logging does not depend on the choice: the [logging layer](../logging/layer.md) reads the span context from the `tracing-opentelemetry` layer with either exporter.

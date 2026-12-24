@@ -12,7 +12,7 @@ The layer never forces a capture, so without them the entry has no backtrace.
 
 The backtrace is rendered with `Display`, as `std::backtrace` frames, and follows the first line of `message`.
 Error Reporting has accepted Rust `std::backtrace` frames since 2026-08-13, see its [release notes](https://docs.cloud.google.com/error-reporting/docs/release-notes), and groups errors by their top frames.
-The trace is placed in `message` only, never in `stack_trace`, because Error Reporting reads `stack_trace` before `message` and the first present wins, which would hide the first line.
+The trace is placed in `message` only. Error Reporting reads `stack_trace` before `message` and uses the first one present, so a trace in `stack_trace` would hide the first line.
 
 Error Reporting's release note asks for debug symbols to be enabled.
 In a release build, `debug = "line-tables-only"` in `[profile.release]` keeps the file and line numbers of the frames.

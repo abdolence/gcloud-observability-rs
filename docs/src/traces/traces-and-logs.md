@@ -22,7 +22,7 @@ PROJECT_ID=<your-google-project-id> cargo run --example traces-and-logs-otlp --f
 PROJECT_ID=<your-google-project-id> APP_MODE=production cargo run --example traces-and-logs-otlp --features logs-otlp
 ```
 
-The development mode writes every event to the terminal and over OTLP. A service picks one sink.
+The development mode writes every event to the terminal and over OTLP. In production, use one sink: JSON lines where an agent collects stdout, OTLP where none does.
 
 ## With the Cloud Trace API
 
@@ -36,11 +36,11 @@ Spans go to the Cloud Trace API and the entries to stdout, or to the Cloud Loggi
 PROJECT_ID=<your-google-project-id> cargo run --example traces-and-logs-cloud-trace-api --features trace-api,logs-api
 ```
 
-The development mode of this example writes every event to the terminal and to the Cloud Logging API, so that a run from a laptop shows the correlated entries in the console. A service picks one sink.
+The development mode of this example writes every event to the terminal and to the Cloud Logging API, so that a run from a laptop shows the correlated entries in the console. In production, use one sink: JSON lines where an agent collects stdout, the Cloud Logging API where none does.
 
 ## Global subscriber
 
-Both examples install a global subscriber, not a scoped `with_default` one, because the workload carries a span across a `tokio::spawn` boundary with `Instrument`, onto a thread a thread-local subscriber is not set on.
+Both examples install a global subscriber, because the workload carries a span onto another thread with `tokio::spawn` and `Instrument`. A scoped `with_default` subscriber is set only on its own thread.
 
 The last console line of each example prints the trace ID together with direct links to Trace Explorer and Logs Explorer.
 

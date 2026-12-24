@@ -17,7 +17,13 @@ The library sends what a Rust service emits through `tracing` and OpenTelemetry 
 ## Why not plain OpenTelemetry
 
 `tracing-opentelemetry`, `opentelemetry-otlp` and `opentelemetry-appender-tracing` know nothing about Google Cloud.
-The library adds Google credentials for OTLP exporters, refreshed in the background; JSON lines in the format the Cloud Logging agent reads, linked to traces; log entries over OTLP with typed fields; and Error Reporting entries with the `source()` chain, backtrace and panic location.
+The library adds:
+
+- Google credentials for OTLP exporters, refreshed in the background;
+- JSON lines in the format the Cloud Logging agent reads, linked to traces;
+- log entries over OTLP with typed fields;
+- Error Reporting entries with the `source()` chain, backtrace and panic location.
+
 An application that only sends spans over OTLP and already handles authentication can use `opentelemetry-otlp` alone.
 See <https://gcloud-observability-rust.abdolence.dev/why.html>.
 
@@ -145,7 +151,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 ```
 
 The credentials ADC finds need the `roles/telemetry.writer` role on the project.
-The development mode writes every event to the terminal and over OTLP. A service picks one sink.
+The development mode writes every event to the terminal and over OTLP. In production, use one sink: JSON lines where an agent collects stdout, OTLP where none does.
 See [Authentication](https://gcloud-observability-rust.abdolence.dev/authentication.html).
 
 ```bash

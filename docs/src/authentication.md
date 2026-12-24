@@ -44,7 +44,8 @@ See [Telemetry API overview](https://docs.cloud.google.com/stackdriver/docs/refe
 ## Tokens and refresh
 
 A tonic interceptor runs synchronously, while Google tokens are refreshed asynchronously.
-`GcpAuthInterceptor` bridges the two: it fetches the first headers when it is created, so bad credentials fail when the exporter is built rather than in a background task, and a background task polls the credentials every 5 seconds and publishes the headers when they change.
+`GcpAuthInterceptor` fetches the first headers when it is created, so bad credentials fail when the exporter is built rather than in a background task.
+A background task then polls the credentials every 5 seconds and publishes the headers when they change.
 A failed refresh keeps the headers published last. A warning is logged when refreshing starts failing and another when it recovers.
 The task runs on the Tokio runtime the interceptor was created on, and ends when the last clone is dropped.
 

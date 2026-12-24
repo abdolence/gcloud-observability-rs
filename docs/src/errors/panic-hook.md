@@ -18,6 +18,6 @@ The [Cloud Logging API](../logging/cloud-logging-api.md) and [OTLP](../logging/o
 
 Shut down the `GcpCloudLoggingHandle` or the logger provider before the process ends.
 The example catches the panic with `std::panic::catch_unwind` and shuts the handle down afterwards.
-A guard that shuts the logger provider down when it is dropped covers a panic that unwinds out of `main`.
+On the OTLP sink, a guard that shuts the logger provider down when it is dropped covers a panic that unwinds out of `main`.
 
 Full example available [here](https://github.com/abdolence/gcloud-observability-rs/blob/master/examples/errors/panic_hook.rs).
