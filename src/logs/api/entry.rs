@@ -5,7 +5,7 @@
 //! everything else as free-form payload. Anything this module cannot map onto
 //! its typed field is left in `json_payload` under the key it arrived with,
 //! rather than dropped: a malformed `latency` or an unrecognised `httpRequest`
-//! member should cost the reader a typed field, never the value itself.
+//! member costs the reader the typed field, and its value stays in the payload.
 
 use crate::logs::format::{
     as_i64, duration_seconds, take, KEY_HTTP_REQUEST, KEY_INSERT_ID, KEY_LABELS, KEY_OPERATION,
