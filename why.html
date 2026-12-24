@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-945336c0.js";
+            window.path_to_searchindex_js = "searchindex-44150e1f.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-68de8a49.js"></script>
@@ -215,8 +215,8 @@ The <a href="./errors/error-reporting.html">logging layer</a> does, for every si
 </ul>
 <h2 id="other-details"><a class="header" href="#other-details">Other details</a></h2>
 <ul>
-<li>The layer skips events of the crates an export goes through (<code>h2</code>, <code>hyper</code>, <code>tonic</code>, <code>rustls</code>, <code>opentelemetry</code> and others) when its sink sends over the network, so that a log entry about an export is not itself exported, which at DEBUG or TRACE level would make one more export for each;</li>
-<li>events inside a span are not attached to the span as span events by default, which Trace Explorer would show beside the log entry, see <a href="./traces/span-events.html">Span events and annotations</a>;</li>
+<li>When its sink sends over the network, the layer skips events of the crates an export goes through (<code>h2</code>, <code>hyper</code>, <code>tonic</code>, <code>rustls</code>, <code>opentelemetry</code> and others). Otherwise, at DEBUG or TRACE level, every export would make events that are exported in turn, without end;</li>
+<li>events inside a span are not attached to it as span events by default, because Trace Explorer would show each one a second time, beside its log entry, see <a href="./traces/span-events.html">Span events and annotations</a>;</li>
 <li>entries sent over OTLP store the bare trace ID, so they are filtered with <code>trace:"TRACE_ID"</code>, see the <a href="./logging/otlp.html">OTLP sink</a>.</li>
 </ul>
 <h2 id="when-plain-opentelemetry-is-enough"><a class="header" href="#when-plain-opentelemetry-is-enough">When plain OpenTelemetry is enough</a></h2>

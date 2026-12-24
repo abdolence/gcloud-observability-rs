@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-945336c0.js";
+            window.path_to_searchindex_js = "../searchindex-44150e1f.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-68de8a49.js"></script>
@@ -205,7 +205,7 @@ The <a href="./backtraces.html">backtrace</a> is captured inside the hook and ne
 The <a href="../logging/cloud-logging-api.html">Cloud Logging API</a> and <a href="../logging/otlp.html">OTLP</a> sinks only queue it and send it in the background, so it is lost when the process ends first: after <code>panic = "abort"</code>, or when a panic unwinds out of <code>main</code> and nothing flushes on the way.</p>
 <p>Shut down the <code>GcpCloudLoggingHandle</code> or the logger provider before the process ends.
 The example catches the panic with <code>std::panic::catch_unwind</code> and shuts the handle down afterwards.
-A guard that shuts the logger provider down when it is dropped covers a panic that unwinds out of <code>main</code>.</p>
+On the OTLP sink, a guard that shuts the logger provider down when it is dropped covers a panic that unwinds out of <code>main</code>.</p>
 <p>Full example available <a href="https://github.com/abdolence/gcloud-observability-rs/blob/master/examples/errors/panic_hook.rs">here</a>.</p>
 
                     </main>

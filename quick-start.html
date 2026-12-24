@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-945336c0.js";
+            window.path_to_searchindex_js = "searchindex-44150e1f.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-68de8a49.js"></script>
@@ -255,7 +255,7 @@ use gcloud_observability::otlp::GcpOtlpExporterBuilder;
 use tracing_subscriber::layer::SubscriberExt;
 use tracing_subscriber::{EnvFilter, Registry};</code></pre>
 <p>Call <code>tracer_provider.shutdown()</code> and, in development mode, <code>logger_provider.shutdown()</code> before the process ends. They export what is still queued, and block the calling thread, so they need the multi-threaded Tokio runtime that <code>#[tokio::main]</code> starts.</p>
-<p>The development mode writes every event to the terminal and over OTLP. A service picks one sink.</p>
+<p>The development mode writes every event to the terminal and over OTLP. In production, use one sink: JSON lines where an agent collects stdout, OTLP where none does.</p>
 <p>The credentials are found by ADC and need the role described in <a href="./authentication.html">Authentication</a>.</p>
 <p>Full example available <a href="https://github.com/abdolence/gcloud-observability-rs/blob/master/examples/quickstart.rs">here</a>.</p>
 <h2 id="running-the-examples"><a class="header" href="#running-the-examples">Running the examples</a></h2>

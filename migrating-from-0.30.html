@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-945336c0.js";
+            window.path_to_searchindex_js = "searchindex-44150e1f.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-68de8a49.js"></script>
@@ -182,7 +182,7 @@
 <p>The crate is renamed from <code>opentelemetry-gcloud-trace</code> to <code>gcloud-observability</code>, and its Cloud Trace API exporter moves behind a feature.</p>
 <p>The crate is no longer trace-only.
 With Google’s Telemetry API, which takes OTLP, a trace exporter alone adds little over <code>opentelemetry-otlp</code>.
-The value of the library is the Cloud Logging layer, Error Reporting and the authentication of OTLP exporters, so the name says what the crate is for.</p>
+The value of the library is the Cloud Logging layer, Error Reporting and the authentication of OTLP exporters.</p>
 <ul>
 <li>Version numbers continue from 0.30: the first release under the new name is 0.31.0.</li>
 <li><code>opentelemetry-gcloud-trace</code> 0.31.0 is a forwarding crate. It re-exports <code>gcloud-observability</code>, with the same feature names, so a dependency on the old name keeps building. The breaking changes below apply to it as well.</li>
@@ -197,7 +197,7 @@ The value of the library is the Cloud Logging layer, Error Reporting and the aut
 <li>the example names changed;</li>
 <li>the instrumentation scope name changed.</li>
 </ul>
-<p>The project ID is checked, and errors report their source differently, without a build failing.</p>
+<p>The project ID is checked, and errors report their source differently. Neither change fails the build.</p>
 <h3 id="dependency-and-features"><a class="header" href="#dependency-and-features">Dependency and features</a></h3>
 <p>Rename the dependency and its <code>use</code> paths:</p>
 <pre><code class="language-diff">-opentelemetry-gcloud-trace = "0.30"

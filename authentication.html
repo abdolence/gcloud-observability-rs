@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-945336c0.js";
+            window.path_to_searchindex_js = "searchindex-44150e1f.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-68de8a49.js"></script>
@@ -223,7 +223,8 @@ Set it with <code>gcloud auth application-default set-quota-project &lt;project&
 See <a href="https://docs.cloud.google.com/stackdriver/docs/reference/telemetry/overview">Telemetry API overview</a> and <a href="https://docs.cloud.google.com/trace/docs/migrate-to-otlp-endpoints">Migrate from the Cloud Trace API to OTLP endpoints</a>.</p>
 <h2 id="tokens-and-refresh"><a class="header" href="#tokens-and-refresh">Tokens and refresh</a></h2>
 <p>A tonic interceptor runs synchronously, while Google tokens are refreshed asynchronously.
-<code>GcpAuthInterceptor</code> bridges the two: it fetches the first headers when it is created, so bad credentials fail when the exporter is built rather than in a background task, and a background task polls the credentials every 5 seconds and publishes the headers when they change.
+<code>GcpAuthInterceptor</code> fetches the first headers when it is created, so bad credentials fail when the exporter is built rather than in a background task.
+A background task then polls the credentials every 5 seconds and publishes the headers when they change.
 A failed refresh keeps the headers published last. A warning is logged when refreshing starts failing and another when it recovers.
 The task runs on the Tokio runtime the interceptor was created on, and ends when the last clone is dropped.</p>
 <p>All exporters built from one <code>GcpOtlpExporterBuilder</code> share one interceptor and one set of credentials.

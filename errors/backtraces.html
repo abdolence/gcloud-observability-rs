@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-945336c0.js";
+            window.path_to_searchindex_js = "../searchindex-44150e1f.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-68de8a49.js"></script>
@@ -186,7 +186,7 @@ The layer captures it with <code>std::backtrace::Backtrace::capture()</code> at 
 The layer never forces a capture, so without them the entry has no backtrace.</p>
 <p>The backtrace is rendered with <code>Display</code>, as <code>std::backtrace</code> frames, and follows the first line of <code>message</code>.
 Error Reporting has accepted Rust <code>std::backtrace</code> frames since 2026-08-13, see its <a href="https://docs.cloud.google.com/error-reporting/docs/release-notes">release notes</a>, and groups errors by their top frames.
-The trace is placed in <code>message</code> only, never in <code>stack_trace</code>, because Error Reporting reads <code>stack_trace</code> before <code>message</code> and the first present wins, which would hide the first line.</p>
+The trace is placed in <code>message</code> only. Error Reporting reads <code>stack_trace</code> before <code>message</code> and uses the first one present, so a trace in <code>stack_trace</code> would hide the first line.</p>
 <p>Error Reporting’s release note asks for debug symbols to be enabled.
 In a release build, <code>debug = "line-tables-only"</code> in <code>[profile.release]</code> keeps the file and line numbers of the frames.</p>
 

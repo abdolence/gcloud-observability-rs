@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-945336c0.js";
+            window.path_to_searchindex_js = "../searchindex-44150e1f.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-68de8a49.js"></script>
@@ -201,7 +201,7 @@ Choose <code>otlp</code> unless the case below applies. It shares credentials an
 <li>Google notes that the Cloud Trace format can have lower limits for certain fields than OTLP, so some OTLP data may be lost or not map to Cloud Trace fields. See <a href="https://docs.cloud.google.com/trace/docs/migrate-to-otlp-endpoints">Migrate from the Cloud Trace API to OTLP endpoints</a>.</li>
 <li>A regional endpoint, <code>telemetry.REGION.rep.googleapis.com</code>, is chosen with the exporter’s <code>endpoint</code>, see <a href="./otlp.html#regional-endpoints">OTLP exporter</a>.</li>
 </ul>
-<p>Logging does not depend on the choice: the <a href="../logging/layer.html">logging layer</a> reads the span context from the <code>tracing-opentelemetry</code> layer, whichever exporter sits behind it.</p>
+<p>Logging does not depend on the choice: the <a href="../logging/layer.html">logging layer</a> reads the span context from the <code>tracing-opentelemetry</code> layer with either exporter.</p>
 
                     </main>
 

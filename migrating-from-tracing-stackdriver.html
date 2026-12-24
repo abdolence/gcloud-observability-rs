@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-945336c0.js";
+            window.path_to_searchindex_js = "searchindex-44150e1f.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-68de8a49.js"></script>
@@ -187,7 +187,7 @@
 <p>The layer reads the trace and span IDs through the public <code>tracing-opentelemetry</code> API, so register <code>tracing_opentelemetry::layer()</code> before it, see <a href="./logging/layer.html#layer-ordering">The logging layer</a>.</p>
 <p>Two things change in the emitted log lines:</p>
 <ul>
-<li>there is no <code>span</code> or <code>spans</code> object carrying the enclosing span’s name and fields: the span attributes live on the trace, and are not repeated into every log line;</li>
+<li>there is no <code>span</code> or <code>spans</code> object carrying the enclosing span’s name and fields: the span attributes are on the trace, and are not repeated in every log line;</li>
 <li>event field names are written as given, not camel-cased; only the <code>httpRequest.*</code> keys are camel-cased, matching Google’s own field names, see <a href="./logging/fields.html">Field conventions</a>.</li>
 </ul>
 <p>A layer has one <a href="./logging/sinks.html">sink</a>. JSON lines on stdout, the default, fit GKE, Cloud Run and hosts with the Cloud Logging agent.</p>

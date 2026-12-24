@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-945336c0.js";
+            window.path_to_searchindex_js = "searchindex-44150e1f.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-68de8a49.js"></script>
@@ -241,8 +241,8 @@ The <a href="#error-reporting-1">logging layer</a> does, for every sink:</p>
 </ul>
 <h2 id="other-details"><a class="header" href="#other-details">Other details</a></h2>
 <ul>
-<li>The layer skips events of the crates an export goes through (<code>h2</code>, <code>hyper</code>, <code>tonic</code>, <code>rustls</code>, <code>opentelemetry</code> and others) when its sink sends over the network, so that a log entry about an export is not itself exported, which at DEBUG or TRACE level would make one more export for each;</li>
-<li>events inside a span are not attached to the span as span events by default, which Trace Explorer would show beside the log entry, see <a href="#span-events-and-annotations">Span events and annotations</a>;</li>
+<li>When its sink sends over the network, the layer skips events of the crates an export goes through (<code>h2</code>, <code>hyper</code>, <code>tonic</code>, <code>rustls</code>, <code>opentelemetry</code> and others). Otherwise, at DEBUG or TRACE level, every export would make events that are exported in turn, without end;</li>
+<li>events inside a span are not attached to it as span events by default, because Trace Explorer would show each one a second time, beside its log entry, see <a href="#span-events-and-annotations">Span events and annotations</a>;</li>
 <li>entries sent over OTLP store the bare trace ID, so they are filtered with <code>trace:"TRACE_ID"</code>, see the <a href="#otlp">OTLP sink</a>.</li>
 </ul>
 <h2 id="when-plain-opentelemetry-is-enough"><a class="header" href="#when-plain-opentelemetry-is-enough">When plain OpenTelemetry is enough</a></h2>
@@ -326,7 +326,7 @@ use gcloud_observability::otlp::GcpOtlpExporterBuilder;
 use tracing_subscriber::layer::SubscriberExt;
 use tracing_subscriber::{EnvFilter, Registry};</code></pre>
 <p>Call <code>tracer_provider.shutdown()</code> and, in development mode, <code>logger_provider.shutdown()</code> before the process ends. They export what is still queued, and block the calling thread, so they need the multi-threaded Tokio runtime that <code>#[tokio::main]</code> starts.</p>
-<p>The development mode writes every event to the terminal and over OTLP. A service picks one sink.</p>
+<p>The development mode writes every event to the terminal and over OTLP. In production, use one sink: JSON lines where an agent collects stdout, OTLP where none does.</p>
 <p>The credentials are found by ADC and need the role described in <a href="#authentication-1">Authentication</a>.</p>
 <p>Full example available <a href="https://github.com/abdolence/gcloud-observability-rs/blob/master/examples/quickstart.rs">here</a>.</p>
 <h2 id="running-the-examples"><a class="header" href="#running-the-examples">Running the examples</a></h2>
@@ -430,7 +430,8 @@ Set it with <code>gcloud auth application-default set-quota-project &lt;project&
 See <a href="https://docs.cloud.google.com/stackdriver/docs/reference/telemetry/overview">Telemetry API overview</a> and <a href="https://docs.cloud.google.com/trace/docs/migrate-to-otlp-endpoints">Migrate from the Cloud Trace API to OTLP endpoints</a>.</p>
 <h2 id="tokens-and-refresh"><a class="header" href="#tokens-and-refresh">Tokens and refresh</a></h2>
 <p>A tonic interceptor runs synchronously, while Google tokens are refreshed asynchronously.
-<code>GcpAuthInterceptor</code> bridges the two: it fetches the first headers when it is created, so bad credentials fail when the exporter is built rather than in a background task, and a background task polls the credentials every 5 seconds and publishes the headers when they change.
+<code>GcpAuthInterceptor</code> fetches the first headers when it is created, so bad credentials fail when the exporter is built rather than in a background task.
+A background task then polls the credentials every 5 seconds and publishes the headers when they change.
 A failed refresh keeps the headers published last. A warning is logged when refreshing starts failing and another when it recovers.
 The task runs on the Tokio runtime the interceptor was created on, and ends when the last clone is dropped.</p>
 <p>All exporters built from one <code>GcpOtlpExporterBuilder</code> share one interceptor and one set of credentials.
@@ -507,11 +508,11 @@ Under a scoped subscriber (<code>tracing::subscriber::with_default</code>) with 
 </tbody>
 </table>
 </div>
-<p>The JSON lines sink costs no queue, no background task and no network traffic of its own.
+<p>The JSON lines sink writes straight to stdout, without a queue, a background task or network traffic of its own.
 Where an agent is present it is the cheaper and simpler choice.</p>
 <p>Every sink builds its entry from the same event record, so the <a href="#field-conventions">field conventions</a>, <a href="#error-reporting-1">Error Reporting</a> and trace correlation behave the same on each.</p>
 <p>The two network sinks, the Cloud Logging API and OTLP, skip events whose target is in <code>h2</code>, <code>hyper</code>, <code>hyper_util</code>, <code>tonic</code>, <code>tower</code>, <code>rustls</code>, <code>gcloud_sdk</code>, <code>opentelemetry</code>, <code>opentelemetry_sdk</code> or <code>opentelemetry-otlp</code>.
-At DEBUG or TRACE every export makes events in those crates, and an entry made of one is another export to make.
+At DEBUG or TRACE every export makes events in those crates, and exporting them would make more, without end.
 The JSON lines sink writes them.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="json-lines"><a class="header" href="#json-lines">JSON lines</a></h1>
@@ -601,7 +602,7 @@ The batch processor exports on a thread of its own, but the connection is driven
 On a current-thread runtime they wait out their timeout and the queued records are not exported.
 Call them on a multi-threaded runtime, or from a thread outside the runtime.</p>
 <p>The processor reports a failed export as an <code>ERROR</code> <code>tracing</code> event with the <code>opentelemetry_sdk</code> target.
-That target is on the list of <a href="#sinks">transport crates</a> the network sinks skip, so a failing export does not log itself into another export.</p>
+That target is on the list of <a href="#sinks">transport crates</a> the network sinks skip, so the error of a failed export is not exported in turn.</p>
 <p><code>shutdown</code> waits 5 seconds at most, and log records not exported by then are lost.
 Call <code>shutdown_with_timeout</code> for a longer wait when many records may be queued.</p>
 <p><code>max_export_timeout</code> bounds how long an export may take, see <a href="#timeouts">OTLP exporter</a>.</p>
@@ -626,7 +627,7 @@ The sink follows it:</p>
 </tbody>
 </table>
 </div>
-<p>The mapping page names the line attribute <code>code.function.number</code>, a typo: Google reads <code>code.line.number</code>, and that is what the sink sets.</p>
+<p>The sink sets the line as <code>code.line.number</code>, which Google reads. The mapping page names that attribute <code>code.function.number</code>, a typo.</p>
 <p>Attributes that map to no typed field become labels.
 The resource of the provider carries <code>gcp.project_id</code>, and <code>service.name</code> when set.
 See <a href="#comparison-with-the-opentelemetry-tracing-bridge">Comparison with the OpenTelemetry tracing bridge</a> for entries side by side.</p>
@@ -673,7 +674,7 @@ Anything else is written verbatim into the JSON payload.</p>
 See <a href="#error-reporting-1">Error Reporting</a> for how an error event is grouped.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="one-application-two-modes"><a class="header" href="#one-application-two-modes">One application, two modes</a></h1>
-<p>A service usually wants a console layer locally and the JSON layer once deployed, chosen by one <code>match</code> rather than duplicated <code>main</code> functions.
+<p>A service usually needs a console layer locally and the JSON layer once deployed, chosen by one <code>match</code> rather than duplicated <code>main</code> functions.
 <code>APP_MODE</code> (default <code>development</code>) picks the log sink:</p>
 <ul>
 <li><code>development</code>: human-readable console lines;</li>
@@ -831,7 +832,7 @@ The layer captures it with <code>std::backtrace::Backtrace::capture()</code> at 
 The layer never forces a capture, so without them the entry has no backtrace.</p>
 <p>The backtrace is rendered with <code>Display</code>, as <code>std::backtrace</code> frames, and follows the first line of <code>message</code>.
 Error Reporting has accepted Rust <code>std::backtrace</code> frames since 2026-08-13, see its <a href="https://docs.cloud.google.com/error-reporting/docs/release-notes">release notes</a>, and groups errors by their top frames.
-The trace is placed in <code>message</code> only, never in <code>stack_trace</code>, because Error Reporting reads <code>stack_trace</code> before <code>message</code> and the first present wins, which would hide the first line.</p>
+The trace is placed in <code>message</code> only. Error Reporting reads <code>stack_trace</code> before <code>message</code> and uses the first one present, so a trace in <code>stack_trace</code> would hide the first line.</p>
 <p>Error Reporting’s release note asks for debug symbols to be enabled.
 In a release build, <code>debug = "line-tables-only"</code> in <code>[profile.release]</code> keeps the file and line numbers of the frames.</p>
 <div style="break-before: page; page-break-before: always;"></div>
@@ -863,7 +864,7 @@ The <a href="#backtraces">backtrace</a> is captured inside the hook and needs <c
 The <a href="#cloud-logging-api">Cloud Logging API</a> and <a href="#otlp">OTLP</a> sinks only queue it and send it in the background, so it is lost when the process ends first: after <code>panic = "abort"</code>, or when a panic unwinds out of <code>main</code> and nothing flushes on the way.</p>
 <p>Shut down the <code>GcpCloudLoggingHandle</code> or the logger provider before the process ends.
 The example catches the panic with <code>std::panic::catch_unwind</code> and shuts the handle down afterwards.
-A guard that shuts the logger provider down when it is dropped covers a panic that unwinds out of <code>main</code>.</p>
+On the OTLP sink, a guard that shuts the logger provider down when it is dropped covers a panic that unwinds out of <code>main</code>.</p>
 <p>Full example available <a href="https://github.com/abdolence/gcloud-observability-rs/blob/master/examples/errors/panic_hook.rs">here</a>.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="choosing-an-exporter"><a class="header" href="#choosing-an-exporter">Choosing an exporter</a></h1>
@@ -890,7 +891,7 @@ Choose <code>otlp</code> unless the case below applies. It shares credentials an
 <li>Google notes that the Cloud Trace format can have lower limits for certain fields than OTLP, so some OTLP data may be lost or not map to Cloud Trace fields. See <a href="https://docs.cloud.google.com/trace/docs/migrate-to-otlp-endpoints">Migrate from the Cloud Trace API to OTLP endpoints</a>.</li>
 <li>A regional endpoint, <code>telemetry.REGION.rep.googleapis.com</code>, is chosen with the exporter’s <code>endpoint</code>, see <a href="#regional-endpoints">OTLP exporter</a>.</li>
 </ul>
-<p>Logging does not depend on the choice: the <a href="#the-logging-layer">logging layer</a> reads the span context from the <code>tracing-opentelemetry</code> layer, whichever exporter sits behind it.</p>
+<p>Logging does not depend on the choice: the <a href="#the-logging-layer">logging layer</a> reads the span context from the <code>tracing-opentelemetry</code> layer with either exporter.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="otlp-exporter"><a class="header" href="#otlp-exporter">OTLP exporter</a></h1>
 <p>The <code>otlp</code> feature adds <code>GcpOtlpExporterBuilder</code>, which builds OpenTelemetry exporters and providers that send spans, and with <code>logs-otlp</code> log records, to the Telemetry API through OTLP.
@@ -920,7 +921,7 @@ Use <code>create_provider_from_builder</code> to start from your own <code>SdkTr
             );
         })
     });</code></pre>
-<p>or from <code>tracing</code>, through the <code>tracing-opentelemetry</code> layer, which is how most Rust code creates them:</p>
+<p>or from <code>tracing</code>, which most Rust code uses, through the <code>tracing-opentelemetry</code> layer:</p>
 <pre><code class="language-rust ignore">    let subscriber = Registry::default().with(tracing_opentelemetry::layer().with_tracer(tracer));
     tracing::subscriber::with_default(subscriber, || {
         let root = span!(Level::INFO, "my_app", work_units = 2);
@@ -966,9 +967,9 @@ It is the timeout of connecting, the TLS handshake included, and of every export
 The signal-specific <code>OTEL_EXPORTER_OTLP_TRACES_TIMEOUT</code> and <code>OTEL_EXPORTER_OTLP_LOGS_TIMEOUT</code> are not honoured.
 The span processor gives up after 30 seconds, or <code>OTEL_BSP_EXPORT_TIMEOUT</code> when that is set.</p>
 <h2 id="shutting-down-2"><a class="header" href="#shutting-down-2">Shutting down</a></h2>
-<p>Call <code>shutdown</code> on the provider before the process ends. <code>shutdown</code>, <code>force_flush</code> and dropping the provider block the calling thread until the batch task, which runs on the Tokio runtime the provider was created on, is done, so on a current-thread runtime they never return.
+<p>Call <code>shutdown</code> on the provider before the process ends. <code>shutdown</code>, <code>force_flush</code> and dropping the provider block the calling thread until the batch task is done. That task runs on the Tokio runtime the provider was created on, so on a current-thread runtime they never return.
 Call them on a multi-threaded runtime, or from a thread outside the runtime.
-<code>shutdown</code> returns only the result of the last batch it exports, and a batch that failed earlier is reported as a log event and not as an error, so an <code>Ok</code> does not mean that every span was delivered.</p>
+<code>shutdown</code> returns only the result of the last batch it exports. A batch that failed earlier is reported as a log event and not as an error, so an <code>Ok</code> does not mean that every span was delivered.</p>
 <p>Shutdown exports every batch queued ahead of it, one after the other, and each may take the full timeout, so it can take the timeout once per 512 queued spans, rounded up.
 On a platform that kills the process shortly after SIGTERM, such as Cloud Run, keep that total below the time the platform allows:</p>
 <pre><code class="language-rust ignore">let otlp = GcpOtlpExporterBuilder::new(google_project_id)
@@ -1093,7 +1094,7 @@ In the Google Cloud console, open a trace in Trace Explorer and its “Logs” p
 <pre><code class="language-bash">PROJECT_ID=&lt;your-google-project-id&gt; cargo run --example traces-and-logs-otlp --features logs-otlp
 PROJECT_ID=&lt;your-google-project-id&gt; APP_MODE=production cargo run --example traces-and-logs-otlp --features logs-otlp
 </code></pre>
-<p>The development mode writes every event to the terminal and over OTLP. A service picks one sink.</p>
+<p>The development mode writes every event to the terminal and over OTLP. In production, use one sink: JSON lines where an agent collects stdout, OTLP where none does.</p>
 <h2 id="with-the-cloud-trace-api"><a class="header" href="#with-the-cloud-trace-api">With the Cloud Trace API</a></h2>
 <p>Spans go to the Cloud Trace API and the entries to stdout, or to the Cloud Logging API:</p>
 <pre><code class="language-rust ignore">    // The Cloud Logging layer has one sink per mode: the Cloud Logging API in development, JSON
@@ -1133,9 +1134,9 @@ PROJECT_ID=&lt;your-google-project-id&gt; APP_MODE=production cargo run --exampl
     tracing::subscriber::set_global_default(subscriber)?;</code></pre>
 <pre><code class="language-bash">PROJECT_ID=&lt;your-google-project-id&gt; cargo run --example traces-and-logs-cloud-trace-api --features trace-api,logs-api
 </code></pre>
-<p>The development mode of this example writes every event to the terminal and to the Cloud Logging API, so that a run from a laptop shows the correlated entries in the console. A service picks one sink.</p>
+<p>The development mode of this example writes every event to the terminal and to the Cloud Logging API, so that a run from a laptop shows the correlated entries in the console. In production, use one sink: JSON lines where an agent collects stdout, the Cloud Logging API where none does.</p>
 <h2 id="global-subscriber"><a class="header" href="#global-subscriber">Global subscriber</a></h2>
-<p>Both examples install a global subscriber, not a scoped <code>with_default</code> one, because the workload carries a span across a <code>tokio::spawn</code> boundary with <code>Instrument</code>, onto a thread a thread-local subscriber is not set on.</p>
+<p>Both examples install a global subscriber, because the workload carries a span onto another thread with <code>tokio::spawn</code> and <code>Instrument</code>. A scoped <code>with_default</code> subscriber is set only on its own thread.</p>
 <p>The last console line of each example prints the trace ID together with direct links to Trace Explorer and Logs Explorer.</p>
 <p>Full example available <a href="https://github.com/abdolence/gcloud-observability-rs/blob/master/examples/traces_and_logs/otlp.rs">here</a>.</p>
 <div style="break-before: page; page-break-before: always;"></div>
@@ -1267,7 +1268,7 @@ A provider shutdown on a current-thread Tokio runtime does not export, see <a hr
 <p>The crate is renamed from <code>opentelemetry-gcloud-trace</code> to <code>gcloud-observability</code>, and its Cloud Trace API exporter moves behind a feature.</p>
 <p>The crate is no longer trace-only.
 With Google’s Telemetry API, which takes OTLP, a trace exporter alone adds little over <code>opentelemetry-otlp</code>.
-The value of the library is the Cloud Logging layer, Error Reporting and the authentication of OTLP exporters, so the name says what the crate is for.</p>
+The value of the library is the Cloud Logging layer, Error Reporting and the authentication of OTLP exporters.</p>
 <ul>
 <li>Version numbers continue from 0.30: the first release under the new name is 0.31.0.</li>
 <li><code>opentelemetry-gcloud-trace</code> 0.31.0 is a forwarding crate. It re-exports <code>gcloud-observability</code>, with the same feature names, so a dependency on the old name keeps building. The breaking changes below apply to it as well.</li>
@@ -1282,7 +1283,7 @@ The value of the library is the Cloud Logging layer, Error Reporting and the aut
 <li>the example names changed;</li>
 <li>the instrumentation scope name changed.</li>
 </ul>
-<p>The project ID is checked, and errors report their source differently, without a build failing.</p>
+<p>The project ID is checked, and errors report their source differently. Neither change fails the build.</p>
 <h3 id="dependency-and-features"><a class="header" href="#dependency-and-features">Dependency and features</a></h3>
 <p>Rename the dependency and its <code>use</code> paths:</p>
 <pre><code class="language-diff">-opentelemetry-gcloud-trace = "0.30"
@@ -1397,7 +1398,7 @@ The JSON lines sink writes them.</p>
 <p>The layer reads the trace and span IDs through the public <code>tracing-opentelemetry</code> API, so register <code>tracing_opentelemetry::layer()</code> before it, see <a href="#layer-ordering">The logging layer</a>.</p>
 <p>Two things change in the emitted log lines:</p>
 <ul>
-<li>there is no <code>span</code> or <code>spans</code> object carrying the enclosing span’s name and fields: the span attributes live on the trace, and are not repeated into every log line;</li>
+<li>there is no <code>span</code> or <code>spans</code> object carrying the enclosing span’s name and fields: the span attributes are on the trace, and are not repeated in every log line;</li>
 <li>event field names are written as given, not camel-cased; only the <code>httpRequest.*</code> keys are camel-cased, matching Google’s own field names, see <a href="#field-conventions">Field conventions</a>.</li>
 </ul>
 <p>A layer has one <a href="#sinks">sink</a>. JSON lines on stdout, the default, fit GKE, Cloud Run and hosts with the Cloud Logging agent.</p>

@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-945336c0.js";
+            window.path_to_searchindex_js = "../searchindex-44150e1f.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-68de8a49.js"></script>
@@ -231,7 +231,7 @@ In the Google Cloud console, open a trace in Trace Explorer and its “Logs” p
 <pre><code class="language-bash">PROJECT_ID=&lt;your-google-project-id&gt; cargo run --example traces-and-logs-otlp --features logs-otlp
 PROJECT_ID=&lt;your-google-project-id&gt; APP_MODE=production cargo run --example traces-and-logs-otlp --features logs-otlp
 </code></pre>
-<p>The development mode writes every event to the terminal and over OTLP. A service picks one sink.</p>
+<p>The development mode writes every event to the terminal and over OTLP. In production, use one sink: JSON lines where an agent collects stdout, OTLP where none does.</p>
 <h2 id="with-the-cloud-trace-api"><a class="header" href="#with-the-cloud-trace-api">With the Cloud Trace API</a></h2>
 <p>Spans go to the Cloud Trace API and the entries to stdout, or to the Cloud Logging API:</p>
 <pre><code class="language-rust ignore">    // The Cloud Logging layer has one sink per mode: the Cloud Logging API in development, JSON
@@ -271,9 +271,9 @@ PROJECT_ID=&lt;your-google-project-id&gt; APP_MODE=production cargo run --exampl
     tracing::subscriber::set_global_default(subscriber)?;</code></pre>
 <pre><code class="language-bash">PROJECT_ID=&lt;your-google-project-id&gt; cargo run --example traces-and-logs-cloud-trace-api --features trace-api,logs-api
 </code></pre>
-<p>The development mode of this example writes every event to the terminal and to the Cloud Logging API, so that a run from a laptop shows the correlated entries in the console. A service picks one sink.</p>
+<p>The development mode of this example writes every event to the terminal and to the Cloud Logging API, so that a run from a laptop shows the correlated entries in the console. In production, use one sink: JSON lines where an agent collects stdout, the Cloud Logging API where none does.</p>
 <h2 id="global-subscriber"><a class="header" href="#global-subscriber">Global subscriber</a></h2>
-<p>Both examples install a global subscriber, not a scoped <code>with_default</code> one, because the workload carries a span across a <code>tokio::spawn</code> boundary with <code>Instrument</code>, onto a thread a thread-local subscriber is not set on.</p>
+<p>Both examples install a global subscriber, because the workload carries a span onto another thread with <code>tokio::spawn</code> and <code>Instrument</code>. A scoped <code>with_default</code> subscriber is set only on its own thread.</p>
 <p>The last console line of each example prints the trace ID together with direct links to Trace Explorer and Logs Explorer.</p>
 <p>Full example available <a href="https://github.com/abdolence/gcloud-observability-rs/blob/master/examples/traces_and_logs/otlp.rs">here</a>.</p>
 
