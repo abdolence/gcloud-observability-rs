@@ -44,8 +44,8 @@ impl GcpCloudTraceExporterBuilder {
     /// [`Self::create_provider_from_builder`] over the OpenTelemetry SDK's default builder.
     ///
     /// Shut the provider down before the process ends. `shutdown`, `force_flush` and dropping it
-    /// block the calling thread until the batch task, which runs on the Tokio runtime the
-    /// provider was created on, is done, so on a current-thread runtime they never return.
+    /// block the calling thread until the batch task is done. That task runs on the Tokio
+    /// runtime the provider was created on, so on a current-thread runtime they never return.
     /// Call them on a multi-threaded runtime, or from a thread outside the runtime.
     pub async fn create_provider(&self) -> Result<SdkTracerProvider, GcloudObservabilityError> {
         self.create_provider_from_builder(SdkTracerProvider::builder())
@@ -56,8 +56,8 @@ impl GcpCloudTraceExporterBuilder {
     /// [`Self::resource`] as the exporter's resource.
     ///
     /// Shut the provider down before the process ends. `shutdown`, `force_flush` and dropping it
-    /// block the calling thread until the batch task, which runs on the Tokio runtime the
-    /// provider was created on, is done, so on a current-thread runtime they never return.
+    /// block the calling thread until the batch task is done. That task runs on the Tokio
+    /// runtime the provider was created on, so on a current-thread runtime they never return.
     /// Call them on a multi-threaded runtime, or from a thread outside the runtime.
     pub async fn create_provider_from_builder(
         &self,

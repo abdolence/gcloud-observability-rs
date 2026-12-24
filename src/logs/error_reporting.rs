@@ -223,10 +223,11 @@ pub(crate) fn error_chain(error: &(dyn Error + 'static)) -> Vec<String> {
 ///
 /// The Cloud Logging API and OTLP sinks only queue the event and send it later in the
 /// background, so it is lost when the process ends before the queue is flushed: after
-/// `panic = "abort"`, or when a panic unwinds out of `main`, unless something flushes on the
-/// way, such as a guard that shuts the logger provider down on drop. Flush or shut down the
-/// logger provider or the `GcpCloudLoggingHandle` before the process ends, or use the JSON
-/// sink, which writes the event before this hook returns.
+/// `panic = "abort"`, or when a panic unwinds out of `main` and nothing flushes on the way.
+/// On the OTLP sink, a guard that shuts the logger provider down when it is dropped covers a
+/// panic that unwinds out of `main`. Flush or shut down the logger provider or the
+/// `GcpCloudLoggingHandle` before the process ends, or use the JSON sink, which writes the
+/// event before this hook returns.
 pub fn install_panic_hook() {
     let previous_hook = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {

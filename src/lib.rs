@@ -26,8 +26,8 @@
 //! - `tls-roots` (default), `tls-webpki-roots` and `auth-default-crypto` (default) choose the
 //!   TLS root certificates and the rustls crypto provider.
 //!
-//! No exporter is enabled by default. Nothing is re-exported at the crate root; [`errors`]
-//! holds the error types, and [`ids`] the `LogId` the Cloud Logging API and OTLP sinks take.
+//! No exporter is enabled by default. The crate root holds only modules: [`errors`] has the
+//! error types, and [`ids`] the `LogId` the Cloud Logging API and OTLP sinks take.
 //!
 //! ## Example
 //!

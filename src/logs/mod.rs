@@ -3,17 +3,18 @@
 //!
 //! Correlation reads the span context that `tracing-opentelemetry`'s layer
 //! attaches to each span through its public
-//! [`tracing_opentelemetry::get_otel_context`] API. **Register that layer
-//! before this one** on the subscriber: a layer only sees context attached by
-//! layers registered ahead of it, so registering this layer first, or
-//! omitting the OpenTelemetry layer, silently disables `trace`/`spanId` on
-//! every log line (a warning is printed once to stderr when that happens).
+//! [`tracing_opentelemetry::get_otel_context`] API.
+//!
+//! **Register that layer before this one** on the subscriber. A layer only sees
+//! context attached by layers registered ahead of it, so registering this layer
+//! first, or omitting the OpenTelemetry layer, leaves `trace`/`spanId` off every
+//! log line (a warning is printed once to stderr when that happens).
+//!
 //! Wrapping this layer in `Option`, `Box<dyn Layer>` or a per-layer filter is
 //! supported and needs no extra step. One caveat: under a scoped
 //! (`tracing::subscriber::with_default`) subscriber with the layer wrapped
 //! that way, correlation instead follows whatever tracing span is currently
-//! entered on the thread, so an event's explicit `parent:` is not honoured in
-//! that specific configuration.
+//! entered on the thread, so an event's explicit `parent:` is not honoured.
 //!
 //! ```ignore
 //! use gcloud_observability::logs::GcpCloudLoggingLayerBuilder;
@@ -33,14 +34,15 @@
 //! and a backtrace in `message`; set `RUST_BACKTRACE=1` or `RUST_LIB_BACKTRACE=1` to capture
 //! the backtrace. [`install_panic_hook`] reports panics the same way.
 //!
-//! Three sinks are available and exactly one is chosen when the layer is built:
-//! JSON lines to a writer (default stdout, for hosts whose logging agent
-//! collects them), the Cloud Logging API under the `logs-api` feature (for
-//! hosts with no agent), or an OpenTelemetry logger provider under the
-//! `logs-otlp` feature, which exports to the Google Cloud Telemetry API.
-//! [`GcpCloudLoggingLayer`] holds its sink behind a
-//! private enum rather than a type parameter, so callers compose subscribers
-//! the same way regardless of which sink a layer was built with.
+//! A layer writes to one of three sinks, chosen when it is built:
+//!
+//! - JSON lines to a writer, by default stdout, for hosts whose logging agent collects them;
+//! - the Cloud Logging API, under the `logs-api` feature, for hosts with no agent;
+//! - an OpenTelemetry logger provider, under the `logs-otlp` feature, which exports to the
+//!   Google Cloud Telemetry API.
+//!
+//! Every sink gives the same [`GcpCloudLoggingLayer`] type, so a subscriber is composed the
+//! same way with any of them.
 
 #[cfg(feature = "logs-api")]
 mod api;

@@ -29,7 +29,7 @@ const DEFAULT_QUEUE_CAPACITY: usize = 10_000;
 const DEFAULT_SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// How the Cloud Logging API sink writes: which log to write to, what resource
-/// the entries are attributed to, and how aggressively they are batched.
+/// the entries are attributed to, and how they are batched.
 pub struct GcpCloudLoggingApiConfig {
     pub(crate) log_id: LogId,
     pub(crate) resource: Option<MonitoredResource>,

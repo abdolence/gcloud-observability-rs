@@ -73,7 +73,7 @@ impl GcpCloudLoggingHandle {
     /// Writes everything queued before this call and returns once the Cloud
     /// Logging API has answered, whether it accepted the batch or not.
     ///
-    /// The marker travels through the same queue as the entries, so it cannot
+    /// The flush request goes through the same queue as the entries, so it cannot
     /// overtake them however full the queue is. Entries queued after this call
     /// are not waited for.
     pub async fn flush(&self) {
