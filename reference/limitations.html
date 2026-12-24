@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-44150e1f.js";
+            window.path_to_searchindex_js = "../searchindex-0dc5e195.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-68de8a49.js"></script>
@@ -190,7 +190,7 @@
 <li>There is no metrics API: <a href="../metrics.html">metrics</a> use <code>opentelemetry-otlp</code> with <code>GcpAuthInterceptor</code>.</li>
 <li>A <code>&amp;dyn Error</code> event field keeps its <code>source()</code> chain; <code>error = %err</code> and <code>error = ?err</code> keep only the text.</li>
 <li>An error event has a backtrace only when <code>RUST_BACKTRACE</code> or <code>RUST_LIB_BACKTRACE</code> is set.</li>
-<li>The logging layer wrapped in <code>Option</code>, <code>Box&lt;dyn Layer&gt;</code> or a per-layer filter, under a scoped subscriber, is correlated with the span entered on the thread, not with an event’s explicit <code>parent:</code>.</li>
+<li>The logging layer wrapped in <code>Option</code>, <code>Box&lt;dyn Layer&gt;</code> or a per-layer filter, under a scoped subscriber, correlates an entry with the span entered on the thread and ignores the event’s explicit <code>parent:</code>.</li>
 </ul>
 
                     </main>
