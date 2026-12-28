@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-0dc5e195.js";
+            window.path_to_searchindex_js = "../searchindex-6676e257.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-68de8a49.js"></script>
@@ -190,11 +190,12 @@ The OTLP exporter follows the same choice: <code>tls-roots</code> and <code>tls-
 <p>The default <code>auth-default-crypto</code> feature brings the aws-lc-rs rustls provider.
 The OTLP exporter’s TLS uses the same provider, so only one is compiled in.
 Be aware that aws-lc-rs is built from C sources.</p>
-<p>With <code>default-features = false</code> and without <code>auth-default-crypto</code>, install a rustls <code>CryptoProvider</code> before creating an exporter or a logging layer that talks to Google, otherwise it fails with <code>CryptoProviderMissing</code> when the credentials are a service account key:</p>
+<p>With <code>default-features = false</code> and without <code>auth-default-crypto</code>, install a rustls <code>CryptoProvider</code> before creating an exporter or a logging layer that talks to Google, otherwise it fails with <code>CryptoProviderMissing</code> when the credentials are a service account key.
+With <code>tls-roots</code> the HTTPS requests to the metadata server and the token endpoints need the provider too, with any credentials:</p>
 <pre><code class="language-toml">[dependencies]
 rustls = "0.23"
 </code></pre>
-<pre><code class="language-rust ignore">rustls::crypto::ring::default_provider().install_default().expect("Failed to install rustls crypto provider");</code></pre>
+<pre><code class="language-rust ignore">rustls::crypto::aws_lc_rs::default_provider().install_default().expect("Failed to install rustls crypto provider");</code></pre>
 <p>An error like</p>
 <pre><code class="language-text">no process-level CryptoProvider available -- call CryptoProvider::install_default() before this point
 </code></pre>

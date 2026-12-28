@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-0dc5e195.js";
+            window.path_to_searchindex_js = "searchindex-6676e257.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-68de8a49.js"></script>
@@ -178,6 +178,15 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="migration-guide"><a class="header" href="#migration-guide">Migration guide</a></h1>
+<h2 id="033"><a class="header" href="#033">0.33</a></h2>
+<p><code>gcloud-sdk</code> 0.35 uses rustls instead of native-tls with the default <code>tls-roots</code> feature, so the crate no longer depends on OpenSSL.
+The roots still come from the system. Nothing changes in code with the default features.</p>
+<ul>
+<li>The minimum Rust version is 1.93, which <code>google-cloud-auth</code> 1.20 requires.</li>
+<li>With <code>tls-roots</code> and without <code>auth-default-crypto</code>, install a rustls <code>CryptoProvider</code> before creating an exporter or a logging layer, whatever the credentials are. See <a href="https://gcloud-observability-rust.abdolence.dev/reference/tls.html">TLS and crypto features</a>.</li>
+<li>An application that got native-tls for its own <code>reqwest</code> clients through <code>gcloud-observability</code> enables the <code>native-tls</code> feature of <code>reqwest</code> itself.</li>
+</ul>
+<p>The certificate changes are in the <a href="https://github.com/abdolence/gcloud-sdk-rs/blob/v0.35.0/MIGRATING.md#from-034-to-035">migration guide of gcloud-sdk</a>.</p>
 <h2 id="031"><a class="header" href="#031">0.31</a></h2>
 <p>The crate is renamed from <code>opentelemetry-gcloud-trace</code> to <code>gcloud-observability</code>, and its Cloud Trace API exporter moves behind a feature.</p>
 <p>The crate is no longer trace-only.

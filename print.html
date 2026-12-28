@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-0dc5e195.js";
+            window.path_to_searchindex_js = "searchindex-6676e257.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-68de8a49.js"></script>
@@ -251,14 +251,14 @@ The <a href="#error-reporting-1">logging layer</a> does, for every sink:</p>
 <h1 id="quick-start"><a class="header" href="#quick-start">Quick start</a></h1>
 <p>Cargo.toml:</p>
 <pre><code class="language-toml">[dependencies]
-gcloud-observability = { version = "0.32", features = ["logs-otlp"] }
+gcloud-observability = { version = "0.33", features = ["logs-otlp"] }
 opentelemetry_sdk = "0.33"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 tracing-opentelemetry = "0.34"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 </code></pre>
-<p>Minimum supported Rust version is 1.91.</p>
+<p>Minimum supported Rust version is 1.93.</p>
 <p>The <code>logs</code> feature, which provides the logging layer, is on by default.
 <code>logs-otlp</code> adds the span exporter for the Telemetry API and the OTLP sink of the logging layer; it includes <code>logs</code> and <code>otlp</code>.</p>
 <p>Spans go to the Telemetry API through OTLP in both modes.
@@ -381,7 +381,7 @@ Nothing is re-exported at the crate root.</p>
 </ul>
 <p>With <code>default-features = false</code>, enable a TLS roots feature and, for service account keys, <code>auth-default-crypto</code>:</p>
 <pre><code class="language-toml">[dependencies]
-gcloud-observability = { version = "0.32", default-features = false, features = ["logs", "otlp", "tls-webpki-roots", "auth-default-crypto"] }
+gcloud-observability = { version = "0.33", default-features = false, features = ["logs", "otlp", "tls-webpki-roots", "auth-default-crypto"] }
 </code></pre>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="authentication-1"><a class="header" href="#authentication-1">Authentication</a></h1>
@@ -1195,11 +1195,12 @@ The OTLP exporter follows the same choice: <code>tls-roots</code> and <code>tls-
 <p>The default <code>auth-default-crypto</code> feature brings the aws-lc-rs rustls provider.
 The OTLP exporter’s TLS uses the same provider, so only one is compiled in.
 Be aware that aws-lc-rs is built from C sources.</p>
-<p>With <code>default-features = false</code> and without <code>auth-default-crypto</code>, install a rustls <code>CryptoProvider</code> before creating an exporter or a logging layer that talks to Google, otherwise it fails with <code>CryptoProviderMissing</code> when the credentials are a service account key:</p>
+<p>With <code>default-features = false</code> and without <code>auth-default-crypto</code>, install a rustls <code>CryptoProvider</code> before creating an exporter or a logging layer that talks to Google, otherwise it fails with <code>CryptoProviderMissing</code> when the credentials are a service account key.
+With <code>tls-roots</code> the HTTPS requests to the metadata server and the token endpoints need the provider too, with any credentials:</p>
 <pre><code class="language-toml">[dependencies]
 rustls = "0.23"
 </code></pre>
-<pre><code class="language-rust ignore">rustls::crypto::ring::default_provider().install_default().expect("Failed to install rustls crypto provider");</code></pre>
+<pre><code class="language-rust ignore">rustls::crypto::aws_lc_rs::default_provider().install_default().expect("Failed to install rustls crypto provider");</code></pre>
 <p>An error like</p>
 <pre><code class="language-text">no process-level CryptoProvider available -- call CryptoProvider::install_default() before this point
 </code></pre>
@@ -1212,6 +1213,7 @@ rustls = "0.23"
 <tr><th>gcloud-observability version</th><th>opentelemetry version</th><th>opentelemetry-otlp</th><th>tracing-opentelemetry</th><th>gcloud-sdk</th></tr>
 </thead>
 <tbody>
+<tr><td>0.33</td><td>0.33</td><td>0.33</td><td>0.34</td><td>0.35</td></tr>
 <tr><td>0.32</td><td>0.33</td><td>0.33</td><td>0.34</td><td>0.34</td></tr>
 <tr><td>0.31</td><td>0.33</td><td>0.33</td><td>0.34</td><td>0.33</td></tr>
 <tr><td>0.30</td><td>0.33</td><td>-</td><td>0.34</td><td>0.33</td></tr>
@@ -1226,7 +1228,7 @@ rustls = "0.23"
 </table>
 </div>
 <p>Versions up to 0.30 are published as <code>opentelemetry-gcloud-trace</code>.</p>
-<p>Minimum supported Rust version is 1.91.</p>
+<p>Minimum supported Rust version is 1.93.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="limitations"><a class="header" href="#limitations">Limitations</a></h1>
 <ul>
@@ -1264,6 +1266,15 @@ A provider shutdown on a current-thread Tokio runtime does not export, see <a hr
 <p>Check the API is enabled and the role is granted for the service, see <a href="#authentication-1">Authentication</a>.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="migration-guide"><a class="header" href="#migration-guide">Migration guide</a></h1>
+<h2 id="033"><a class="header" href="#033">0.33</a></h2>
+<p><code>gcloud-sdk</code> 0.35 uses rustls instead of native-tls with the default <code>tls-roots</code> feature, so the crate no longer depends on OpenSSL.
+The roots still come from the system. Nothing changes in code with the default features.</p>
+<ul>
+<li>The minimum Rust version is 1.93, which <code>google-cloud-auth</code> 1.20 requires.</li>
+<li>With <code>tls-roots</code> and without <code>auth-default-crypto</code>, install a rustls <code>CryptoProvider</code> before creating an exporter or a logging layer, whatever the credentials are. See <a href="https://gcloud-observability-rust.abdolence.dev/reference/tls.html">TLS and crypto features</a>.</li>
+<li>An application that got native-tls for its own <code>reqwest</code> clients through <code>gcloud-observability</code> enables the <code>native-tls</code> feature of <code>reqwest</code> itself.</li>
+</ul>
+<p>The certificate changes are in the <a href="https://github.com/abdolence/gcloud-sdk-rs/blob/v0.35.0/MIGRATING.md#from-034-to-035">migration guide of gcloud-sdk</a>.</p>
 <h2 id="031"><a class="header" href="#031">0.31</a></h2>
 <p>The crate is renamed from <code>opentelemetry-gcloud-trace</code> to <code>gcloud-observability</code>, and its Cloud Trace API exporter moves behind a feature.</p>
 <p>The crate is no longer trace-only.

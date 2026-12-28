@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-0dc5e195.js";
+            window.path_to_searchindex_js = "searchindex-6676e257.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-68de8a49.js"></script>
@@ -180,14 +180,14 @@
                         <h1 id="quick-start"><a class="header" href="#quick-start">Quick start</a></h1>
 <p>Cargo.toml:</p>
 <pre><code class="language-toml">[dependencies]
-gcloud-observability = { version = "0.32", features = ["logs-otlp"] }
+gcloud-observability = { version = "0.33", features = ["logs-otlp"] }
 opentelemetry_sdk = "0.33"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 tracing-opentelemetry = "0.34"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 </code></pre>
-<p>Minimum supported Rust version is 1.91.</p>
+<p>Minimum supported Rust version is 1.93.</p>
 <p>The <code>logs</code> feature, which provides the logging layer, is on by default.
 <code>logs-otlp</code> adds the span exporter for the Telemetry API and the OTLP sink of the logging layer; it includes <code>logs</code> and <code>otlp</code>.</p>
 <p>Spans go to the Telemetry API through OTLP in both modes.
