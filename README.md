@@ -52,7 +52,7 @@ Cargo.toml:
 
 ```toml
 [dependencies]
-gcloud-observability = { version = "0.32", features = ["logs-otlp"] }
+gcloud-observability = { version = "0.33", features = ["logs-otlp"] }
 opentelemetry_sdk = "0.33"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
@@ -60,7 +60,7 @@ tracing-opentelemetry = "0.34"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
-Minimum supported Rust version is 1.91.
+Minimum supported Rust version is 1.93.
 
 Spans go to the Telemetry API through OTLP in both modes.
 `APP_MODE` (default `development`) picks the log sink:
@@ -179,6 +179,7 @@ The features it needs are in its header and in `required-features` in `Cargo.tom
 <!-- ANCHOR: compatibility -->
 | gcloud-observability version | opentelemetry version | opentelemetry-otlp | tracing-opentelemetry | gcloud-sdk |
 |------------------------------|-----------------------|--------------------|-----------------------|------------|
+| 0.33                         | 0.33                  | 0.33               | 0.34                  | 0.35       |
 | 0.32                         | 0.33                  | 0.33               | 0.34                  | 0.34       |
 | 0.31                         | 0.33                  | 0.33               | 0.34                  | 0.33       |
 | 0.30                         | 0.33                  | -                  | 0.34                  | 0.33       |

@@ -1,5 +1,16 @@
 # Migration guide
 
+## 0.33
+
+`gcloud-sdk` 0.35 uses rustls instead of native-tls with the default `tls-roots` feature, so the crate no longer depends on OpenSSL.
+The roots still come from the system. Nothing changes in code with the default features.
+
+- The minimum Rust version is 1.93, which `google-cloud-auth` 1.20 requires.
+- With `tls-roots` and without `auth-default-crypto`, install a rustls `CryptoProvider` before creating an exporter or a logging layer, whatever the credentials are. See [TLS and crypto features](https://gcloud-observability-rust.abdolence.dev/reference/tls.html).
+- An application that got native-tls for its own `reqwest` clients through `gcloud-observability` enables the `native-tls` feature of `reqwest` itself.
+
+The certificate changes are in the [migration guide of gcloud-sdk](https://github.com/abdolence/gcloud-sdk-rs/blob/v0.35.0/MIGRATING.md#from-034-to-035).
+
 ## 0.31
 
 The crate is renamed from `opentelemetry-gcloud-trace` to `gcloud-observability`, and its Cloud Trace API exporter moves behind a feature.

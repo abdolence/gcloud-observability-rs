@@ -15,7 +15,8 @@ The default `auth-default-crypto` feature brings the aws-lc-rs rustls provider.
 The OTLP exporter's TLS uses the same provider, so only one is compiled in.
 Be aware that aws-lc-rs is built from C sources.
 
-With `default-features = false` and without `auth-default-crypto`, install a rustls `CryptoProvider` before creating an exporter or a logging layer that talks to Google, otherwise it fails with `CryptoProviderMissing` when the credentials are a service account key:
+With `default-features = false` and without `auth-default-crypto`, install a rustls `CryptoProvider` before creating an exporter or a logging layer that talks to Google, otherwise it fails with `CryptoProviderMissing` when the credentials are a service account key.
+With `tls-roots` the HTTPS requests to the metadata server and the token endpoints need the provider too, with any credentials:
 
 ```toml
 [dependencies]
@@ -23,7 +24,7 @@ rustls = "0.23"
 ```
 
 ```rust,ignore
-rustls::crypto::ring::default_provider().install_default().expect("Failed to install rustls crypto provider");
+rustls::crypto::aws_lc_rs::default_provider().install_default().expect("Failed to install rustls crypto provider");
 ```
 
 An error like

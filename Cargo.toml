@@ -3,7 +3,7 @@ name = "gcloud-observability"
 version = "0.32.0"
 authors = ["Abdulla Abdurakhmanov <me@abdolence.dev>"]
 edition = "2021"
-rust-version = "1.91"
+rust-version = "1.93"
 license = "Apache-2.0"
 description = "Google Cloud observability for Rust: OpenTelemetry exporters for Cloud Trace through the Cloud Trace API or OTLP, and a tracing layer for Cloud Logging and Error Reporting with entries correlated to traces"
 repository = "https://github.com/abdolence/gcloud-observability-rs"
@@ -27,7 +27,7 @@ path = "src/lib.rs"
 tracing = "0.1"
 opentelemetry = { version = "0.33" }
 opentelemetry_sdk = { version = "0.33", features = ["rt-tokio", "experimental_trace_batch_span_processor_with_async_runtime"] }
-gcloud-sdk = { version = "0.34", default-features = false }
+gcloud-sdk = { version = "0.35", default-features = false }
 rsb_derive = "0.5"
 serde = { version = "1", features = ["derive"] }
 futures = { version = "0.3", optional = true }

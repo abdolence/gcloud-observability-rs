@@ -4,7 +4,7 @@ Cargo.toml:
 
 ```toml
 [dependencies]
-gcloud-observability = { version = "0.32", features = ["logs-otlp"] }
+gcloud-observability = { version = "0.33", features = ["logs-otlp"] }
 opentelemetry_sdk = "0.33"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
@@ -12,7 +12,7 @@ tracing-opentelemetry = "0.34"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
-Minimum supported Rust version is 1.91.
+Minimum supported Rust version is 1.93.
 
 The `logs` feature, which provides the logging layer, is on by default.
 `logs-otlp` adds the span exporter for the Telemetry API and the OTLP sink of the logging layer; it includes `logs` and `otlp`.
